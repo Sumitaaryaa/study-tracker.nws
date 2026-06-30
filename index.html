@@ -3,119 +3,154 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>📖 My Study Tracker</title>
+  <title>📖 Virat Study Tracker</title>
   <style>
     body {
       font-family: 'Segoe UI', Arial, sans-serif;
-      background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
       margin: 0;
-      padding: 15px;
+      padding: 0;
+      background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.7)), url('https://source.unsplash.com/1600x900/?virat-kohli') no-repeat center center fixed;
+      background-size: cover;
+      color: white;
     }
     .container {
       max-width: 900px;
-      margin: auto;
-      background: white;
+      margin: 20px auto;
+      background: rgba(0,0,0,0.75);
       border-radius: 16px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-      overflow: hidden;
-    }
-    header {
-      background: #2c3e50;
-      color: white;
       padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    h1, h2 { text-align: center; }
+    .timer {
       text-align: center;
-    }
-    .section {
+      font-size: 48px;
+      margin: 20px 0;
+      background: rgba(0,0,0,0.5);
       padding: 20px;
-      border-bottom: 1px solid #eee;
-    }
-    input {
-      width: 70%;
-      padding: 12px;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      font-size: 16px;
+      border-radius: 12px;
     }
     button {
-      padding: 12px 16px;
+      padding: 12px 20px;
+      margin: 5px;
       border: none;
       border-radius: 8px;
-      background: #3498db;
-      color: white;
       font-size: 16px;
       cursor: pointer;
     }
-    button:hover { background: #2980b9; }
-    .complete { background: #27ae60; }
-    .delete { background: #e74c3c; }
+    .start { background: #27ae60; }
+    .pause { background: #f39c12; }
+    .reset { background: #e74c3c; }
+    input { width: 65%; padding: 12px; border-radius: 8px; border: none; }
     ul { list-style: none; padding: 0; }
     li {
-      padding: 14px;
+      background: rgba(255,255,255,0.1);
       margin: 8px 0;
-      background: #f8f9fa;
+      padding: 12px;
       border-radius: 10px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
     }
-    .completed { text-decoration: line-through; opacity: 0.7; }
-    .progress-container {
-      padding: 20px;
-      background: #f1f1f1;
-    }
-    .progress-bar {
-      height: 25px;
-      background: #27ae60;
-      border-radius: 12px;
-      transition: width 0.4s;
+    .dark-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 10px 15px;
+      background: white;
+      color: black;
+      border-radius: 50px;
+      z-index: 100;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>📖 My Study Tracker</h1>
-    </header>
+  <button class="dark-toggle" onclick="toggleDark()">🌙 Dark / Light</button>
 
-    <div class="section">
-      <h2>📚 Subjects / Chapters</h2>
-      <input type="text" id="subjectInput" placeholder="Jaise: Physics Chapter 2">
+  <div class="container">
+    <h1>📖 Virat Study Tracker</h1>
+
+    <!-- Timer -->
+    <div class="timer">
+      <div id="timerDisplay">25:00</div>
+      <button class="start" onclick="startTimer()">Start</button>
+      <button class="pause" onclick="pauseTimer()">Pause</button>
+      <button class="reset" onclick="resetTimer()">Reset</button>
+    </div>
+
+    <div>
+      <h2>📚 Subjects</h2>
+      <input type="text" id="subjectInput" placeholder="Subject ya Chapter">
       <button onclick="addSubject()">Add</button>
       <ul id="subjectList"></ul>
     </div>
 
-    <div class="section">
+    <div>
       <h2>✅ Today's Tasks</h2>
       <input type="text" id="todayInput" placeholder="Aaj kya karna hai?">
       <button onclick="addToday()">Add</button>
       <ul id="todayList"></ul>
     </div>
 
-    <div class="section">
+    <div>
       <h2>📅 Tomorrow's Plan</h2>
       <input type="text" id="tomorrowInput" placeholder="Kal kya karna hai?">
       <button onclick="addTomorrow()">Add</button>
       <ul id="tomorrowList"></ul>
     </div>
 
-    <div class="progress-container">
-      <h2>Overall Progress: <span id="percent">0%</span></h2>
-      <div style="background:#ddd; border-radius:12px; height:25px;">
-        <div id="progress" class="progress-bar" style="width:0%"></div>
-      </div>
+    <div style="text-align:center; margin-top:20px;">
+      <button onclick="resetAllData()" style="background:#e74c3c; color:white;">Reset All Data</button>
     </div>
   </div>
 
   <script>
+    // Timer
+    let timeLeft = 25*60;
+    let timerInterval = null;
+    let isRunning = false;
+
+    function updateTimer() {
+      let min = Math.floor(timeLeft / 60);
+      let sec = timeLeft % 60;
+      document.getElementById('timerDisplay').textContent = `${min}:${sec<10?'0':''}${sec}`;
+    }
+
+    function startTimer() {
+      if (!isRunning) {
+        isRunning = true;
+        timerInterval = setInterval(() => {
+          timeLeft--;
+          updateTimer();
+          if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            isRunning = false;
+            alert("⏰ Time Up! Break lo Virat style 💪");
+          }
+        }, 1000);
+      }
+    }
+
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      isRunning = false;
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      isRunning = false;
+      timeLeft = 25*60;
+      updateTimer();
+    }
+
+    // Other functions (Subjects, Tasks, etc.)
     let subjects = JSON.parse(localStorage.getItem('subjects')) || [];
     let today = JSON.parse(localStorage.getItem('today')) || [];
     let tomorrow = JSON.parse(localStorage.getItem('tomorrow')) || [];
 
-    function save() {
+    function saveData() {
       localStorage.setItem('subjects', JSON.stringify(subjects));
       localStorage.setItem('today', JSON.stringify(today));
       localStorage.setItem('tomorrow', JSON.stringify(tomorrow));
-      updateProgress();
     }
 
     function addSubject() {
@@ -124,95 +159,64 @@
         subjects.push({name: val, done: false});
         document.getElementById('subjectInput').value = '';
         renderAll();
-        save();
+        saveData();
       }
     }
 
     function toggleDone(i) {
       subjects[i].done = !subjects[i].done;
       renderAll();
-      save();
+      saveData();
     }
 
     function deleteSubject(i) {
       subjects.splice(i, 1);
       renderAll();
-      save();
+      saveData();
     }
 
-    function addToday() {
+    function addToday() { 
       let val = document.getElementById('todayInput').value.trim();
-      if (val) {
-        today.push(val);
-        document.getElementById('todayInput').value = '';
-        renderAll();
-        save();
-      }
+      if (val) { today.push(val); document.getElementById('todayInput').value = ''; renderAll(); saveData(); }
     }
+    function deleteToday(i) { today.splice(i,1); renderAll(); saveData(); }
 
-    function deleteToday(i) {
-      today.splice(i, 1);
-      renderAll();
-      save();
-    }
-
-    function addTomorrow() {
+    function addTomorrow() { 
       let val = document.getElementById('tomorrowInput').value.trim();
-      if (val) {
-        tomorrow.push(val);
-        document.getElementById('tomorrowInput').value = '';
-        renderAll();
-        save();
-      }
+      if (val) { tomorrow.push(val); document.getElementById('tomorrowInput').value = ''; renderAll(); saveData(); }
     }
-
-    function deleteTomorrow(i) {
-      tomorrow.splice(i, 1);
-      renderAll();
-      save();
-    }
-
-    function updateProgress() {
-      if (subjects.length === 0) {
-        document.getElementById('progress').style.width = '0%';
-        document.getElementById('percent').textContent = '0%';
-        return;
-      }
-      let done = subjects.filter(s => s.done).length;
-      let perc = Math.round((done / subjects.length) * 100);
-      document.getElementById('progress').style.width = perc + '%';
-      document.getElementById('percent').textContent = perc + '%';
-    }
+    function deleteTomorrow(i) { tomorrow.splice(i,1); renderAll(); saveData(); }
 
     function renderAll() {
-      // Subjects
-      let sList = document.getElementById('subjectList');
-      sList.innerHTML = subjects.map((s, i) => `
-        <li>
-          <span class="${s.done ? 'completed' : ''}">${s.name}</span>
-          <div>
-            <button class="complete" onclick="toggleDone(${i})">${s.done ? '✅ Done' : 'Mark Done'}</button>
-            <button class="delete" onclick="deleteSubject(${i})">Delete</button>
-          </div>
-        </li>
-      `).join('');
+      // Subjects, Today, Tomorrow rendering code (same as before)
+      let html = '';
+      subjects.forEach((s,i) => {
+        html += `<li><span style="text-decoration:${s.done?'line-through':'none'}">${s.name}</span> 
+        <button onclick="toggleDone(${i})">${s.done?'✅':'Mark Done'}</button>
+        <button onclick="deleteSubject(${i})">Delete</button></li>`;
+      });
+      document.getElementById('subjectList').innerHTML = html;
 
-      // Today
-      let tList = document.getElementById('todayList');
-      tList.innerHTML = today.map((task, i) => `
-        <li>${task} <button class="delete" onclick="deleteToday(${i})">Delete</button></li>
-      `).join('');
-
-      // Tomorrow
-      let tmList = document.getElementById('tomorrowList');
-      tmList.innerHTML = tomorrow.map((task, i) => `
-        <li>${task} <button class="delete" onclick="deleteTomorrow(${i})">Delete</button></li>
-      `).join('');
+      document.getElementById('todayList').innerHTML = today.map((t,i) => `<li>${t} <button onclick="deleteToday(${i})">Delete</button></li>`).join('');
+      document.getElementById('tomorrowList').innerHTML = tomorrow.map((t,i) => `<li>${t} <button onclick="deleteTomorrow(${i})">Delete</button></li>`).join('');
     }
 
-    // Initial load
+    function resetAllData() {
+      if (confirm("Sab data delete karna chahte ho?")) {
+        localStorage.clear();
+        subjects = []; today = []; tomorrow = [];
+        renderAll();
+      }
+    }
+
+    function toggleDark() {
+      document.body.style.background = document.body.style.background.includes('rgba(0,0,0,0.75)') ? 
+        'white' : 'linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.7)), url("https://source.unsplash.com/1600x900/?virat-kohli") no-repeat center center fixed';
+    }
+
+    // Load
     renderAll();
-    updateProgress();
+    updateTimer();
   </script>
 </body>
 </html>
